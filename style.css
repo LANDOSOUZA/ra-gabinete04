@@ -37,3 +37,9 @@ button:active{filter:brightness(1.25)}
 .cartao h1{margin:0 0 8px;font-size:28px}
 .cartao p{line-height:1.45;opacity:.92}
 .nota{font-size:12px;opacity:.65!important}
+
+@media (min-width:700px){
+  #info{left:auto;right:18px;top:50%;bottom:auto;transform:translateY(-50%);width:300px;max-width:300px;margin:0;background:rgba(8,10,14,.88)}
+  #info h2{font-size:19px}
+  #info p{font-size:15px}
+}
