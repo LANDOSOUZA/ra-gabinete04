@@ -255,7 +255,7 @@ async function iniciarDemo() {
   montarCena(r, s, c); s.add(pivo);
   const cx = new THREE.Box3().setFromObject(modelo), ct = cx.getCenter(new THREE.Vector3()), tam = cx.getSize(new THREE.Vector3()).length();
   ct.y += 0.18; // sobe o alvo para caber a vista explodida
-  c.position.set(ct.x + tam * 0.55, ct.y + tam * 0.45, ct.z + tam * 0.9);
+  c.position.set(ct.x + tam * 0.95, ct.y + tam * 0.75, ct.z + tam * 1.5);
   controls = new OrbitControls(c, r.domElement); controls.target.copy(ct); controls.update();
   addEventListener("resize", () => { r.setSize(innerWidth, innerHeight); c.aspect = innerWidth / innerHeight; c.updateProjectionMatrix(); });
   $("inicio").classList.add("oculto"); mostrarInterface();
