@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>RA Gabinete 04 · Easy_Assets</title>
+<link rel="stylesheet" href="style.css">
+<script type="importmap">
+{ "imports": {
+  "three": "./libs/three/build/three.module.js",
+  "three/addons/": "./libs/three/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<div id="cena"></div>
+<svg id="linhas"></svg>
+<div id="rotulos"></div>
+
+<div id="alerta" class="oculto"></div>
+<div id="perdido" class="oculto">
+  <div class="caixa">
+    <div class="alvo-icone"></div>
+    <p>Aponte a câmera para a imagem do alvo<br><small>Gabinete 04 — Placa-mãe (PAT-0004)</small></p>
+  </div>
+</div>
+
+<header id="topo" class="oculto">
+  <strong id="titulo"></strong>
+  <span id="subtitulo"></span>
+</header>
+
+<section id="info" class="oculto">
+  <h2 id="info-nome"></h2>
+  <p id="info-texto"></p>
+</section>
+
+<nav id="barra" class="oculto">
+  <div id="grupo-livre">
+    <button id="btn-explodir">Explodir</button>
+    <button id="btn-guiada" class="destaque">Montagem guiada</button>
+  </div>
+  <div id="grupo-guiada" class="oculto">
+    <button id="btn-ant">‹ Anterior</button>
+    <span id="passo">1/8</span>
+    <button id="btn-rep">↻</button>
+    <button id="btn-prox" class="destaque">Próximo ›</button>
+    <button id="btn-sair">Sair</button>
+  </div>
+</nav>
+
+<div id="inicio">
+  <div class="cartao">
+    <h1>RA · Gabinete 04</h1>
+    <p>Vista explodida e montagem guiada do computador do laboratório B-111, em realidade aumentada direto no navegador.</p>
+    <button id="btn-camera" class="destaque grande">Iniciar câmera</button>
+    <button id="btn-demo" class="grande">Ver sem câmera (3D)</button>
+    <p class="nota" id="msg">Permita o acesso à câmera quando o navegador pedir. Nenhum dado sai do seu aparelho.</p>
+  </div>
+</div>
+<script type="module" src="app.js"></script>
+</body>
+</html>

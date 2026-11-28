@@ -1,0 +1,276 @@
+import * as THREE from "three";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+
+const $ = (id) => document.getElementById(id);
+const ALVO = "assets/alvo.mind";
+const MODELO = "assets/gabinete.glb";
+const DADOS = "assets/pecas.json";
+
+let dados, pecas = [], porId = {};
+let renderer, scene, camera, mindar = null, controls = null;
+let ancora, pivo, modelo, setas, anel;
+let modo = "montado";          // montado | explodido | guiado
+let selecionada = null;
+let passo = 0, tPasso = 0;     // passo da montagem guiada e tempo desde que começou
+let rastreando = false, demo = false;
+const relogio = new THREE.Clock();
+const ray = new THREE.Raycaster();
+
+/* ---------- dados e modelo ---------- */
+async function carregarTudo() {
+  dados = await (await fetch(DADOS)).json();
+  $("titulo").textContent = dados.titulo;
+  $("subtitulo").textContent = dados.subtitulo || "";
+  const gltf = await new GLTFLoader().loadAsync(MODELO);
+  modelo = gltf.scene;
+  modelo.updateMatrixWorld(true);
+
+  for (const d of dados.pecas) {
+    const no = modelo.getObjectByName(d.id);
+    if (!no) { console.warn("Peça não encontrada no modelo:", d.id); continue; }
+    no.traverse((o) => { if (o.isMesh) o.material = o.material.clone(); });
+    const caixa = new THREE.Box3().setFromObject(no);
+    const p = { d, no, base: no.position.clone(), caixa, centro: caixa.getCenter(new THREE.Vector3()), off: 0, alvoOff: 0 };
+    p.rotulo = criarRotulo(p);
+    pecas.push(p); porId[d.id] = p;
+  }
+  pecas.sort((a, b) => a.d.ordemMontagem - b.d.ordemMontagem);
+  $("passo").textContent = "1/" + pecas.length;
+}
+
+function criarRotulo(p) {
+  const el = document.createElement("div");
+  el.className = "rotulo oculto";
+  el.textContent = p.d.nome;
+  el.addEventListener("click", () => selecionar(p.d.id));
+  $("rotulos").appendChild(el);
+  const ln = document.createElementNS("http://www.w3.org/2000/svg", "line");
+  $("linhas").appendChild(ln);
+  p.linha = ln;
+  return el;
+}
+
+/* ---------- cena ---------- */
+function montarCena(r, s, c) {
+  renderer = r; scene = s; camera = c;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.0;
+  const pm = new THREE.PMREMGenerator(renderer);
+  scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture;
+  const sol = new THREE.DirectionalLight(0xffffff, 1.4);
+  sol.position.set(1, 2, 1.5);
+  scene.add(sol, new THREE.AmbientLight(0xffffff, 0.5));
+
+  pivo = new THREE.Group();
+  pivo.add(modelo);
+  criarSetaEAnel();
+  pivo.add(setas, anel);
+}
+
+function criarSetaEAnel() {
+  const mat = new THREE.MeshBasicMaterial({ color: 0xffd633, depthTest: false });
+  const haste = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.09, 16), mat);
+  const ponta = new THREE.Mesh(new THREE.ConeGeometry(0.032, 0.07, 20), mat);
+  haste.position.y = 0.075; ponta.position.y = 0.0; // ponta aponta para -Y (para baixo)
+  ponta.rotation.x = Math.PI;
+  setas = new THREE.Group(); setas.add(haste, ponta);
+  setas.traverse((o) => (o.renderOrder = 20));
+  setas.visible = false;
+  anel = new THREE.Mesh(new THREE.RingGeometry(0.2, 0.225, 48),
+    new THREE.MeshBasicMaterial({ color: 0xff9f0a, side: THREE.DoubleSide, transparent: true, depthTest: false }));
+  anel.rotation.x = -Math.PI / 2; anel.renderOrder = 19; anel.visible = false;
+}
+
+/* ---------- modos ---------- */
+function definirModo(m) {
+  modo = m;
+  const guiado = m === "guiado";
+  $("grupo-livre").classList.toggle("oculto", guiado);
+  $("grupo-guiada").classList.toggle("oculto", !guiado);
+  $("btn-explodir").textContent = m === "explodido" ? "Recolher" : "Explodir";
+  if (guiado) { selecionada = null; irParaPasso(0); }
+  else { selecionada = null; setas.visible = false; anel.visible = false; esconderAlerta(); }
+  atualizarInfo();
+}
+
+function irParaPasso(i) {
+  passo = Math.max(0, Math.min(pecas.length - 1, i));
+  tPasso = 0;
+  $("passo").textContent = `${passo + 1}/${pecas.length}`;
+  const a = pecas[passo].d.alerta;
+  if (a) mostrarAlerta(a.nivel, a.texto); else esconderAlerta();
+  atualizarInfo();
+}
+
+function selecionar(id) {
+  if (modo !== "explodido") return;
+  selecionada = selecionada === id ? null : id;
+  atualizarInfo();
+}
+
+function mostrarAlerta(nivel, texto) {
+  const el = $("alerta"); el.className = nivel; el.textContent = texto;
+}
+function esconderAlerta() { $("alerta").className = "oculto"; }
+
+function atualizarInfo() {
+  const info = $("info"); const nome = $("info-nome"), txt = $("info-texto");
+  info.classList.remove("oculto");
+  if (modo === "guiado") {
+    const p = pecas[passo];
+    nome.textContent = `Passo ${passo + 1}: ${p.d.nome}`;
+    txt.textContent = p.d.instrucao;
+  } else if (modo === "explodido" && selecionada) {
+    nome.textContent = porId[selecionada].d.nome;
+    txt.textContent = porId[selecionada].d.descricao;
+  } else {
+    nome.textContent = dados.titulo;
+    txt.textContent = dados.dicas[modo];
+  }
+  if (!rastreando && !demo) info.classList.add("oculto");
+}
+
+/* ---------- atualização por quadro ---------- */
+const V = new THREE.Vector3();
+const ease = (t) => 1 - Math.pow(1 - Math.min(1, t), 3);
+
+function atualizar(dt) {
+  tPasso += dt;
+  const DURACAO = 2.0, ESPERA = 0.5;
+
+  for (let i = 0; i < pecas.length; i++) {
+    const p = pecas[i]; let visivel = true;
+    if (modo === "montado") p.alvoOff = 0;
+    else if (modo === "explodido") p.alvoOff = p.d.subida;
+    else {
+      if (i < passo) { p.alvoOff = 0; p.off = 0; }
+      else if (i === passo) {
+        const h = p.d.subida + 0.3;
+        p.off = h * (1 - ease((tPasso - ESPERA) / DURACAO));
+        p.alvoOff = p.off;
+      } else visivel = false;
+    }
+    if (modo !== "guiado") p.off += (p.alvoOff - p.off) * Math.min(1, dt * 5);
+    p.no.visible = visivel;
+    p.no.position.y = p.base.y + p.off;
+
+    const sel = modo === "explodido" && selecionada === p.d.id;
+    const pulso = modo === "guiado" && i === passo ? 0.25 + 0.2 * Math.sin(performance.now() / 180) : 0;
+    p.no.traverse((o) => {
+      if (!o.isMesh) return;
+      if (!o.material.emissive) return;
+      o.material.emissive.setRGB(sel ? 0.45 : pulso, sel ? 0.38 : pulso * 0.7, 0);
+    });
+  }
+
+  // seta e anel de alerta (montagem guiada)
+  if (modo === "guiado") {
+    const p = pecas[passo], a = p.d.alerta;
+    const t = performance.now() / 1000;
+    setas.visible = true;
+    setas.position.set(p.centro.x, p.caixa.max.y + p.off + 0.11 + 0.025 * Math.sin(t * 5), p.centro.z);
+    const alvoY = p.caixa.min.y;
+    anel.visible = !!a;
+    if (a) {
+      anel.material.color.set(a.nivel === "perigo" ? 0xe5322d : 0xff9f0a);
+      anel.position.set(p.centro.x, p.base.y + alvoY - 0.005, p.centro.z);
+      const s = 1 + 0.12 * Math.sin(t * 6);
+      anel.scale.set(s, s, s);
+      anel.material.opacity = 0.7 + 0.3 * Math.sin(t * 6);
+    }
+  }
+
+  atualizarRotulos();
+}
+
+function atualizarRotulos() {
+  const mostrar = modo === "explodido" && (rastreando || demo);
+  const L = innerWidth, A = innerHeight;
+  for (const p of pecas) {
+    p.rotulo.classList.toggle("oculto", !mostrar);
+    p.linha.style.display = mostrar ? "" : "none";
+    if (!mostrar) continue;
+    p.rotulo.classList.toggle("sel", selecionada === p.d.id);
+    V.set(p.centro.x, p.centro.y + p.off, p.centro.z);
+    pivo.localToWorld(V); V.project(camera);
+    const x = (V.x * 0.5 + 0.5) * L, y = (-V.y * 0.5 + 0.5) * A;
+    V.set(p.caixa.max.x + 0.12, p.centro.y + p.off, p.centro.z);
+    pivo.localToWorld(V); V.project(camera);
+    const lx = (V.x * 0.5 + 0.5) * L, ly = (-V.y * 0.5 + 0.5) * A;
+    p.rotulo.style.left = lx + "px"; p.rotulo.style.top = ly + "px";
+    p.linha.setAttribute("x1", x); p.linha.setAttribute("y1", y);
+    p.linha.setAttribute("x2", lx); p.linha.setAttribute("y2", ly);
+  }
+}
+
+/* ---------- toque ---------- */
+function aoTocar(ev) {
+  if (ev.target.closest("button,.rotulo")) return;
+  const r = renderer.domElement.getBoundingClientRect();
+  ray.setFromCamera(new THREE.Vector2(((ev.clientX - r.left) / r.width) * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1), camera);
+  const alvos = pecas.filter((p) => p.no.visible).map((p) => p.no);
+  const hit = ray.intersectObjects(alvos, true)[0];
+  if (!hit) { if (modo === "explodido") { selecionada = null; atualizarInfo(); } return; }
+  let o = hit.object;
+  while (o && !porId[o.name]) o = o.parent;
+  if (!o) return;
+  if (modo === "montado") definirModo("explodido");
+  else selecionar(o.name);
+}
+
+/* ---------- inicialização ---------- */
+async function iniciarAR() {
+  $("msg").textContent = "Abrindo a câmera…";
+  try {
+    await carregarTudo();
+    const { MindARThree } = await import("./libs/mindar/mindar-image-three.prod.js");
+    mindar = new MindARThree({ container: $("cena"), imageTargetSrc: ALVO, uiLoading: "no", uiScanning: "no", uiError: "no", filterMinCF: 0.0001, filterBeta: 10 });
+    montarCena(mindar.renderer, mindar.scene, mindar.camera);
+    ancora = mindar.addAnchor(0);
+    // plano do alvo = XY, +Z para o observador; largura do alvo = 1 unidade
+    pivo.rotation.x = Math.PI / 2; pivo.scale.setScalar(0.9);
+    ancora.group.add(pivo);
+    ancora.onTargetFound = () => {  rastreando = true; $("perdido").classList.add("oculto"); atualizarInfo(); };
+    ancora.onTargetLost = () => { rastreando = false; $("perdido").classList.remove("oculto"); $("info").classList.add("oculto"); };
+    await mindar.start();
+    $("inicio").classList.add("oculto");
+    mostrarInterface(); $("perdido").classList.remove("oculto");
+    renderer.setAnimationLoop(() => { atualizar(Math.min(relogio.getDelta(), 0.1)); renderer.render(scene, camera); });
+  } catch (e) {
+    console.error(e);
+    $("msg").textContent = "Não foi possível abrir a câmera (" + (e.message || e) + "). Use HTTPS e permita o acesso, ou toque em “Ver sem câmera”.";
+  }
+}
+
+async function iniciarDemo() {
+  demo = true;
+  try { if (!modelo) await carregarTudo(); } catch (e) { $("msg").textContent = "Erro ao carregar: " + e.message; return; }
+  const r = new THREE.WebGLRenderer({ antialias: true });
+  r.setPixelRatio(Math.min(devicePixelRatio, 2)); r.setSize(innerWidth, innerHeight);
+  $("cena").appendChild(r.domElement);
+  const s = new THREE.Scene(); s.background = new THREE.Color(0x1a2233);
+  const c = new THREE.PerspectiveCamera(45, innerWidth / innerHeight, 0.05, 50);
+  c.position.set(1.0, 0.85, 1.25);
+  montarCena(r, s, c); s.add(pivo);
+  controls = new OrbitControls(c, r.domElement); controls.target.set(0, 0.35, 0); controls.update();
+  addEventListener("resize", () => { r.setSize(innerWidth, innerHeight); c.aspect = innerWidth / innerHeight; c.updateProjectionMatrix(); });
+  $("inicio").classList.add("oculto"); mostrarInterface();
+  r.setAnimationLoop(() => { atualizar(Math.min(relogio.getDelta(), 0.1)); controls.update(); r.render(s, c); });
+}
+
+function mostrarInterface() {
+  $("topo").classList.remove("oculto"); $("barra").classList.remove("oculto");
+  addEventListener("pointerup", aoTocar);
+  atualizarInfo();
+}
+
+$("btn-camera").onclick = iniciarAR;
+$("btn-demo").onclick = iniciarDemo;
+$("btn-explodir").onclick = () => definirModo(modo === "explodido" ? "montado" : "explodido");
+$("btn-guiada").onclick = () => definirModo("guiado");
+$("btn-sair").onclick = () => definirModo("montado");
+$("btn-ant").onclick = () => irParaPasso(passo - 1);
+$("btn-prox").onclick = () => (passo < pecas.length - 1 ? irParaPasso(passo + 1) : definirModo("montado"));
+$("btn-rep").onclick = () => irParaPasso(passo);

@@ -1,0 +1,107 @@
+{
+  "titulo": "Gabinete 04 (PAT-0004)",
+  "subtitulo": "Laboratório B-111 · Projeto Integrador Easy_Assets",
+  "dicas": {
+    "procurando": "Aponte a câmera para a imagem do alvo.",
+    "montado": "Toque em Explodir para ver as peças ou em Montagem guiada para ver o passo a passo.",
+    "explodido": "Toque em uma peça para ver a função dela."
+  },
+  "pecas": [
+    {
+      "id": "Chassi",
+      "nome": "Chassi",
+      "descricao": "Estrutura metálica que sustenta, protege e organiza os componentes do computador.",
+      "subida": 0,
+      "ordemMontagem": 1,
+      "instrucao": "Posicione o chassi sobre uma superfície plana e limpa. Ele é a base que sustenta todos os componentes.",
+      "alerta": {
+        "nivel": "perigo",
+        "texto": "Desligue o computador e retire o cabo da tomada. Descarregue a eletricidade estática tocando em uma superfície metálica."
+      }
+    },
+    {
+      "id": "Fonte",
+      "nome": "Fonte de alimentação",
+      "descricao": "Converte a tensão da tomada nas tensões de 12 V, 5 V e 3,3 V usadas pelos componentes.",
+      "subida": 0.05,
+      "ordemMontagem": 2,
+      "instrucao": "Encaixe a fonte no compartimento do chassi e fixe com os parafusos.",
+      "alerta": {
+        "nivel": "atencao",
+        "texto": "Não abra a fonte: os capacitores internos podem guardar carga mesmo desligada."
+      }
+    },
+    {
+      "id": "SSD",
+      "nome": "SSD",
+      "descricao": "Unidade de estado sólido: guarda o sistema operacional e os arquivos, sem partes móveis.",
+      "subida": 0.10,
+      "ordemMontagem": 3,
+      "instrucao": "Fixe o SSD no suporte do chassi e conecte os cabos de dados (SATA) e de alimentação.",
+      "alerta": {
+        "nivel": "atencao",
+        "texto": "Encaixe o conector SATA no sentido correto e não force."
+      }
+    },
+    {
+      "id": "PlacaMae",
+      "nome": "Placa-mãe",
+      "descricao": "Conecta e permite a comunicação entre processador, memória, armazenamento e placa de vídeo.",
+      "subida": 0.16,
+      "ordemMontagem": 4,
+      "instrucao": "Apoie a placa-mãe sobre os espaçadores dourados e fixe com parafusos.",
+      "alerta": {
+        "nivel": "atencao",
+        "texto": "Use somente os espaçadores do padrão da placa. Um espaçador fora do lugar pode causar curto-circuito."
+      }
+    },
+    {
+      "id": "CPU",
+      "nome": "Processador (CPU)",
+      "descricao": "Executa as instruções dos programas e coordena o funcionamento do computador.",
+      "subida": 0.26,
+      "ordemMontagem": 5,
+      "instrucao": "Abra a trava do soquete, alinhe o triângulo do processador com o do soquete e baixe a trava.",
+      "alerta": {
+        "nivel": "perigo",
+        "texto": "Nunca force o processador: os contatos do soquete são frágeis."
+      }
+    },
+    {
+      "id": "Cooler",
+      "nome": "Cooler",
+      "descricao": "Dissipa o calor do processador por meio de tubos de cobre, aletas de alumínio e ventoinha.",
+      "subida": 0.48,
+      "ordemMontagem": 6,
+      "instrucao": "Aplique uma pequena porção de pasta térmica, fixe o cooler sobre o processador e conecte o cabo da ventoinha em CPU_FAN.",
+      "alerta": {
+        "nivel": "atencao",
+        "texto": "Sem pasta térmica e sem cooler, o processador superaquece em segundos."
+      }
+    },
+    {
+      "id": "RAM",
+      "nome": "Memória RAM",
+      "descricao": "Guarda temporariamente os dados e programas em uso, com acesso muito rápido.",
+      "subida": 0.32,
+      "ordemMontagem": 7,
+      "instrucao": "Abra as travas do slot, alinhe a ranhura do módulo e pressione até ouvir o clique.",
+      "alerta": {
+        "nivel": "atencao",
+        "texto": "Não toque nos contatos dourados e pressione com força uniforme nas duas pontas."
+      }
+    },
+    {
+      "id": "GPU",
+      "nome": "Placa de vídeo (GPU)",
+      "descricao": "Processa imagens, vídeos e gráficos 3D, aliviando o trabalho do processador.",
+      "subida": 0.38,
+      "ordemMontagem": 8,
+      "instrucao": "Insira a placa de vídeo no slot PCIe x16, fixe o suporte no chassi e conecte o cabo de energia da fonte.",
+      "alerta": {
+        "nivel": "atencao",
+        "texto": "Confirme que o cabo PCIe está totalmente encaixado antes de ligar o computador."
+      }
+    }
+  ]
+}

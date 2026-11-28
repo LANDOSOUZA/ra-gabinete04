@@ -1,0 +1,13 @@
+RA Gabinete 04 - WebAR (HTML + JavaScript + Three.js + MindAR)
+Autor: Lucilando Celestino de Souza - ADS - SENAI-SP Campinas
+
+COMO USAR
+1. Abra o link publicado (HTTPS) no celular.
+2. Toque em "Iniciar câmera" e permita o acesso.
+3. Aponte para a imagem do alvo (assets/alvo.jpg, impressa ou na tela).
+4. Toque no gabinete para explodir; toque nas peças para ver a função.
+5. "Montagem guiada": passo a passo com seta, animação e alertas.
+"Ver sem câmera (3D)" mostra o modelo sem precisar do alvo.
+
+EDITAR TEXTOS: assets/pecas.json (nomes, descrições, instruções, alertas).
+TESTE LOCAL: python3 -m http.server 8000 (câmera só funciona em localhost ou HTTPS).
