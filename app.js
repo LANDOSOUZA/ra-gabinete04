@@ -252,14 +252,10 @@ async function iniciarDemo() {
   $("cena").appendChild(r.domElement);
   const s = new THREE.Scene(); s.background = new THREE.Color(0x1a2233);
   const c = new THREE.PerspectiveCamera(45, innerWidth / innerHeight, 0.05, 50);
+  c.position.set(1.0, 0.85, 1.25);
   montarCena(r, s, c); s.add(pivo);
-  const cx = new THREE.Box3().setFromObject(modelo), ct = cx.getCenter(new THREE.Vector3()), tam = cx.getSize(new THREE.Vector3()).length();
-  ct.y += 0.18; // sobe o alvo para caber a vista explodida
-  c.position.set(ct.x + tam * 0.95, ct.y + tam * 0.75, ct.z + tam * 1.5);
-  controls = new OrbitControls(c, r.domElement); controls.target.copy(ct); controls.update();
-  // desloca a imagem para cima, deixando o modelo livre do painel de texto e dos botões
-  const ajustar = () => { r.setSize(innerWidth, innerHeight); c.aspect = innerWidth / innerHeight; c.setViewOffset(innerWidth, innerHeight, 0, innerHeight * 0.14, innerWidth, innerHeight); c.updateProjectionMatrix(); };
-  ajustar(); addEventListener("resize", ajustar);
+  controls = new OrbitControls(c, r.domElement); controls.target.set(0, 0.35, 0); controls.update();
+  addEventListener("resize", () => { r.setSize(innerWidth, innerHeight); c.aspect = innerWidth / innerHeight; c.updateProjectionMatrix(); });
   $("inicio").classList.add("oculto"); mostrarInterface();
   r.setAnimationLoop(() => { atualizar(Math.min(relogio.getDelta(), 0.1)); controls.update(); r.render(s, c); });
 }
