@@ -255,8 +255,8 @@ async function iniciarDemo() {
   c.position.set(1.0, 0.85, 1.25);
   montarCena(r, s, c); s.add(pivo);
   controls = new OrbitControls(c, r.domElement); controls.target.set(0, 0.35, 0); controls.update();
-  // sobe o modelo ~12% da altura da tela (cerca de 2 cm)
-  const ajustar = () => { r.setSize(innerWidth, innerHeight); c.aspect = innerWidth / innerHeight; c.setViewOffset(innerWidth, innerHeight, 0, innerHeight * 0.12, innerWidth, innerHeight); c.updateProjectionMatrix(); };
+  // sobe o modelo ~6% da altura da tela (cerca de 1 cm)
+  const ajustar = () => { r.setSize(innerWidth, innerHeight); c.aspect = innerWidth / innerHeight; c.setViewOffset(innerWidth, innerHeight, 0, innerHeight * 0.06, innerWidth, innerHeight); c.updateProjectionMatrix(); };
   ajustar(); addEventListener("resize", ajustar);
   $("inicio").classList.add("oculto"); mostrarInterface();
   r.setAnimationLoop(() => { atualizar(Math.min(relogio.getDelta(), 0.1)); controls.update(); r.render(s, c); });
