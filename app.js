@@ -257,7 +257,9 @@ async function iniciarDemo() {
   ct.y += 0.18; // sobe o alvo para caber a vista explodida
   c.position.set(ct.x + tam * 0.95, ct.y + tam * 0.75, ct.z + tam * 1.5);
   controls = new OrbitControls(c, r.domElement); controls.target.copy(ct); controls.update();
-  addEventListener("resize", () => { r.setSize(innerWidth, innerHeight); c.aspect = innerWidth / innerHeight; c.updateProjectionMatrix(); });
+  // desloca a imagem para cima, deixando o modelo livre do painel de texto e dos botões
+  const ajustar = () => { r.setSize(innerWidth, innerHeight); c.aspect = innerWidth / innerHeight; c.setViewOffset(innerWidth, innerHeight, 0, innerHeight * 0.14, innerWidth, innerHeight); c.updateProjectionMatrix(); };
+  ajustar(); addEventListener("resize", ajustar);
   $("inicio").classList.add("oculto"); mostrarInterface();
   r.setAnimationLoop(() => { atualizar(Math.min(relogio.getDelta(), 0.1)); controls.update(); r.render(s, c); });
 }
