@@ -57,12 +57,12 @@ function criarRotulo(p) {
 function montarCena(r, s, c) {
   renderer = r; scene = s; camera = c;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.0;
+  renderer.toneMappingExposure = 1.35;
   const pm = new THREE.PMREMGenerator(renderer);
   scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture;
   const sol = new THREE.DirectionalLight(0xffffff, 1.4);
   sol.position.set(1, 2, 1.5);
-  scene.add(sol, new THREE.AmbientLight(0xffffff, 0.5));
+  scene.add(sol, new THREE.AmbientLight(0xffffff, 0.8), new THREE.HemisphereLight(0xffffff, 0x445566, 0.6));
 
   pivo = new THREE.Group();
   pivo.add(modelo);
@@ -254,6 +254,12 @@ async function iniciarAR() {
   $("msg").textContent = "Abrindo a câmera…";
   try {
     await carregarTudo();
+    // pede ao navegador uma resolução melhor da câmera (o padrão costuma ser 640x480, borrado)
+    const gum = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+    navigator.mediaDevices.getUserMedia = (c) => {
+      if (c && c.video) c = { ...c, video: { ...(c.video === true ? {} : c.video), width: { ideal: 1280 }, height: { ideal: 720 } } };
+      return gum(c);
+    };
     const { MindARThree } = await import("./libs/mindar/mindar-image-three.prod.js");
     mindar = new MindARThree({ container: $("cena"), imageTargetSrc: ALVO, uiLoading: "no", uiScanning: "no", uiError: "no", filterMinCF: 0.0001, filterBeta: 10 });
     montarCena(mindar.renderer, mindar.scene, mindar.camera);
