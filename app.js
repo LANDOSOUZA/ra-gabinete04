@@ -259,7 +259,7 @@ async function iniciarAR() {
     montarCena(mindar.renderer, mindar.scene, mindar.camera);
     ancora = mindar.addAnchor(0);
     // plano do alvo = XY, +Z para o observador; largura do alvo = 1 unidade
-    pivo.rotation.x = Math.PI / 2; pivo.scale.setScalar(0.9);
+    pivo.rotation.x = ((dados.anguloAR || 50) * Math.PI) / 180; pivo.scale.setScalar(0.9); // 90° = de pé sobre o alvo; menos que isso inclina para trás
     // suavização extra da pose para reduzir o tremor do rastreamento
     suave = new THREE.Group(); suave.matrixAutoUpdate = true; scene.add(suave); suave.add(pivo);
     ancora.onTargetFound = () => {  rastreando = true; $("perdido").classList.add("oculto"); atualizarInfo(); };
