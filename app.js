@@ -209,21 +209,22 @@ function atualizarRotulos() {
     if (!mostrar) continue;
     p.rotulo.classList.toggle("sel", selecionada === p.d.id);
     // borda direita REAL da peça na tela (vértices do modelo), para a bolinha ficar sobre a peça
-    let minY = 1e9, maxY = -1e9, maxX = -1e9;
+    let minY = 1e9, maxY = -1e9, maxX = -1e9, minX = 1e9;
     const proj = [];
     for (const q of p.pontos) {
       V.set(q.x, q.y + p.off, q.z);
       pivo.localToWorld(V); V.project(camera);
       const sx = (V.x * 0.5 + 0.5) * L, sy = (-V.y * 0.5 + 0.5) * A;
       proj.push(sx, sy);
-      if (sx > maxX) maxX = sx;
+      if (sx > maxX) maxX = sx; if (sx < minX) minX = sx;
       if (sy < minY) minY = sy; if (sy > maxY) maxY = sy;
     }
     // média dos pontos mais à direita (mantém a bolinha na borda, sem ficar no ar)
     const faixa = Math.max(4, (maxY - minY) * 0.03);
     let somaY = 0, n = 0;
     for (let k = 0; k < proj.length; k += 2) if (proj[k] >= maxX - faixa) { somaY += proj[k + 1]; n++; }
-    const x = maxX - 3, y = n ? somaY / n : (minY + maxY) / 2;
+    const fina = (maxX - minX) < 60; // peça estreita na tela (ex.: memória RAM): bolinha no meio da altura
+    const x = maxX - 3, y = fina || !n ? (minY + maxY) / 2 : somaY / n;
     itens.push({ p, x, y, lx: x + 40, ly: y });
   }
   if (!itens.length) return;
