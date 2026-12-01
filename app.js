@@ -230,7 +230,7 @@ function suavizar() {
   if (!vis) { tinhaPose = false; return; }
   ancora.group.matrix.decompose(sp, sq, ss);
   if (!tinhaPose) { suave.position.copy(sp); suave.quaternion.copy(sq); suave.scale.copy(ss); tinhaPose = true; return; }
-  const k = 0.18; // menor = mais estável, porém com mais atraso
+  const k = 0.1; // menor = mais estável, porém com mais atraso
   suave.position.lerp(sp, k); suave.quaternion.slerp(sq, k); suave.scale.lerp(ss, k);
 }
 
