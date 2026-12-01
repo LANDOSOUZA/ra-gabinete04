@@ -143,7 +143,7 @@ function atualizar(dt) {
   for (let i = 0; i < pecas.length; i++) {
     const p = pecas[i]; let visivel = true;
     if (modo === "montado") p.alvoOff = 0;
-    else if (modo === "explodido") p.alvoOff = p.d.subida;
+    else if (modo === "explodido") p.alvoOff = p.d.subida * (dados.fatorExplosao || 1.5);
     else {
       if (i < passo) { p.alvoOff = 0; p.off = 0; }
       else if (i === passo) {

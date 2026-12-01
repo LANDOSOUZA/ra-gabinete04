@@ -1,6 +1,7 @@
 {
   "titulo": "Gabinete 04 (PAT-0004)",
   "subtitulo": "Laboratório B-111 · Projeto Integrador Easy_Assets",
+  "fatorExplosao": 1.5,
   "dicas": {
     "procurando": "Aponte a câmera para a imagem do alvo.",
     "montado": "Toque em Explodir para ver as peças ou em Montagem guiada para ver o passo a passo.",
@@ -35,7 +36,7 @@
       "id": "SSD",
       "nome": "SSD",
       "descricao": "Unidade de estado sólido: guarda o sistema operacional e os arquivos, sem partes móveis.",
-      "subida": 0.10,
+      "subida": 0.1,
       "ordemMontagem": 3,
       "instrucao": "Fixe o SSD no suporte do chassi e conecte os cabos de dados (SATA) e de alimentação.",
       "alerta": {
