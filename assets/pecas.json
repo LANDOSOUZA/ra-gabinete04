@@ -18,7 +18,8 @@
       "alerta": {
         "nivel": "perigo",
         "texto": "Desligue o computador e retire o cabo da tomada. Descarregue a eletricidade estática tocando em uma superfície metálica."
-      }
+      },
+      "cor": "#4da3ff"
     },
     {
       "id": "Fonte",
@@ -30,7 +31,8 @@
       "alerta": {
         "nivel": "atencao",
         "texto": "Não abra a fonte: os capacitores internos podem guardar carga mesmo desligada."
-      }
+      },
+      "cor": "#ff6b6b"
     },
     {
       "id": "SSD",
@@ -42,7 +44,8 @@
       "alerta": {
         "nivel": "atencao",
         "texto": "Encaixe o conector SATA no sentido correto e não force."
-      }
+      },
+      "cor": "#ffa94d"
     },
     {
       "id": "PlacaMae",
@@ -54,7 +57,8 @@
       "alerta": {
         "nivel": "atencao",
         "texto": "Use somente os espaçadores do padrão da placa. Um espaçador fora do lugar pode causar curto-circuito."
-      }
+      },
+      "cor": "#69db7c"
     },
     {
       "id": "CPU",
@@ -66,19 +70,21 @@
       "alerta": {
         "nivel": "perigo",
         "texto": "Nunca force o processador: os contatos do soquete são frágeis."
-      }
+      },
+      "cor": "#ffd43b"
     },
     {
       "id": "Cooler",
       "nome": "Cooler",
       "descricao": "Dissipa o calor do processador por meio de tubos de cobre, aletas de alumínio e ventoinha.",
-      "subida": 0.48,
+      "subida": 0.54,
       "ordemMontagem": 6,
       "instrucao": "Aplique uma pequena porção de pasta térmica, fixe o cooler sobre o processador e conecte o cabo da ventoinha em CPU_FAN.",
       "alerta": {
         "nivel": "atencao",
         "texto": "Sem pasta térmica e sem cooler, o processador superaquece em segundos."
-      }
+      },
+      "cor": "#b197fc"
     },
     {
       "id": "RAM",
@@ -90,19 +96,21 @@
       "alerta": {
         "nivel": "atencao",
         "texto": "Não toque nos contatos dourados e pressione com força uniforme nas duas pontas."
-      }
+      },
+      "cor": "#3bc9db"
     },
     {
       "id": "GPU",
       "nome": "Placa de vídeo (GPU)",
       "descricao": "Processa imagens, vídeos e gráficos 3D, aliviando o trabalho do processador.",
-      "subida": 0.38,
+      "subida": 0.44,
       "ordemMontagem": 8,
       "instrucao": "Insira a placa de vídeo no slot PCIe x16, fixe o suporte no chassi e conecte o cabo de energia da fonte.",
       "alerta": {
         "nivel": "atencao",
         "texto": "Confirme que o cabo PCIe está totalmente encaixado antes de ligar o computador."
-      }
+      },
+      "cor": "#f783ac"
     }
   ],
   "anguloAR": 50

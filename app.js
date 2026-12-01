@@ -42,14 +42,21 @@ async function carregarTudo() {
 }
 
 function criarRotulo(p) {
+  const cor = p.d.cor || "#ffffff";
   const el = document.createElement("div");
   el.className = "rotulo oculto";
+  el.style.setProperty("--c", cor);
   el.textContent = p.d.nome;
   el.addEventListener("click", () => selecionar(p.d.id));
   $("rotulos").appendChild(el);
-  const ln = document.createElementNS("http://www.w3.org/2000/svg", "line");
+  const ns = "http://www.w3.org/2000/svg";
+  const ln = document.createElementNS(ns, "line");
+  ln.setAttribute("stroke", cor); ln.setAttribute("stroke-width", "2.5");
   $("linhas").appendChild(ln);
-  p.linha = ln;
+  const pt = document.createElementNS(ns, "circle");
+  pt.setAttribute("r", "7"); pt.setAttribute("fill", cor); pt.setAttribute("stroke", "#fff"); pt.setAttribute("stroke-width", "2.5");
+  $("linhas").appendChild(pt);
+  p.linha = ln; p.ponto = pt;
   return el;
 }
 
@@ -192,7 +199,7 @@ function atualizarRotulos() {
   const itens = [];
   for (const p of pecas) {
     p.rotulo.classList.toggle("oculto", !mostrar);
-    p.linha.style.display = mostrar ? "" : "none";
+    p.linha.style.display = mostrar ? "" : "none"; p.ponto.style.display = mostrar ? "" : "none";
     if (!mostrar) continue;
     p.rotulo.classList.toggle("sel", selecionada === p.d.id);
     V.set(p.centro.x, p.centro.y + p.off, p.centro.z);
@@ -212,6 +219,7 @@ function atualizarRotulos() {
   if (excesso > 0) for (const o of itens) o.ly -= excesso;
   for (const o of itens) {
     o.p.rotulo.style.left = coluna + "px"; o.p.rotulo.style.top = o.ly + "px";
+    o.p.ponto.setAttribute("cx", o.x); o.p.ponto.setAttribute("cy", o.y);
     o.p.linha.setAttribute("x1", o.x); o.p.linha.setAttribute("y1", o.y);
     o.p.linha.setAttribute("x2", coluna); o.p.linha.setAttribute("y2", o.ly);
   }
@@ -265,7 +273,7 @@ async function iniciarAR() {
     montarCena(mindar.renderer, mindar.scene, mindar.camera);
     ancora = mindar.addAnchor(0);
     // plano do alvo = XY, +Z para o observador; largura do alvo = 1 unidade
-    pivo.rotation.x = ((dados.anguloAR || 50) * Math.PI) / 180; pivo.scale.setScalar(0.9); // 90° = de pé sobre o alvo; menos que isso inclina para trás
+    pivo.rotation.x = ((dados.anguloAR || 50) * Math.PI) / 180; pivo.scale.setScalar(0.9); pivo.position.y = -0.08; // 90° = de pé sobre o alvo; menos que isso inclina para trás
     // suavização extra da pose para reduzir o tremor do rastreamento
     suave = new THREE.Group(); suave.matrixAutoUpdate = true; scene.add(suave); suave.add(pivo);
     ancora.onTargetFound = () => {  rastreando = true; $("perdido").classList.add("oculto"); atualizarInfo(); };
