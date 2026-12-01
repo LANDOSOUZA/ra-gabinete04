@@ -10,7 +10,7 @@ const DADOS = "assets/pecas.json";
 
 let dados, pecas = [], porId = {};
 let renderer, scene, camera, mindar = null, controls = null;
-let ancora, pivo, modelo, setas, anel;
+let ancora, suave, pivo, modelo, setas, anel;
 let modo = "montado";          // montado | explodido | guiado
 let selecionada = null;
 let passo = 0, tPasso = 0;     // passo da montagem guiada e tempo desde que começou
@@ -220,6 +220,20 @@ function aoTocar(ev) {
   else selecionar(o.name);
 }
 
+
+/* ---------- suavização da pose (AR) ---------- */
+const sp = new THREE.Vector3(), sq = new THREE.Quaternion(), ss = new THREE.Vector3();
+let tinhaPose = false;
+function suavizar() {
+  const vis = ancora.group.visible;
+  suave.visible = vis;
+  if (!vis) { tinhaPose = false; return; }
+  ancora.group.matrix.decompose(sp, sq, ss);
+  if (!tinhaPose) { suave.position.copy(sp); suave.quaternion.copy(sq); suave.scale.copy(ss); tinhaPose = true; return; }
+  const k = 0.18; // menor = mais estável, porém com mais atraso
+  suave.position.lerp(sp, k); suave.quaternion.slerp(sq, k); suave.scale.lerp(ss, k);
+}
+
 /* ---------- inicialização ---------- */
 async function iniciarAR() {
   $("msg").textContent = "Abrindo a câmera…";
@@ -231,13 +245,14 @@ async function iniciarAR() {
     ancora = mindar.addAnchor(0);
     // plano do alvo = XY, +Z para o observador; largura do alvo = 1 unidade
     pivo.rotation.x = Math.PI / 2; pivo.scale.setScalar(0.9);
-    ancora.group.add(pivo);
+    // suavização extra da pose para reduzir o tremor do rastreamento
+    suave = new THREE.Group(); suave.matrixAutoUpdate = true; scene.add(suave); suave.add(pivo);
     ancora.onTargetFound = () => {  rastreando = true; $("perdido").classList.add("oculto"); atualizarInfo(); };
     ancora.onTargetLost = () => { rastreando = false; $("perdido").classList.remove("oculto"); $("info").classList.add("oculto"); };
     await mindar.start();
     $("inicio").classList.add("oculto");
     mostrarInterface(); $("perdido").classList.remove("oculto");
-    renderer.setAnimationLoop(() => { atualizar(Math.min(relogio.getDelta(), 0.1)); renderer.render(scene, camera); });
+    renderer.setAnimationLoop(() => { suavizar(); atualizar(Math.min(relogio.getDelta(), 0.1)); renderer.render(scene, camera); });
   } catch (e) {
     console.error(e);
     $("msg").textContent = "Não foi possível abrir a câmera (" + (e.message || e) + "). Use HTTPS e permita o acesso, ou toque em “Ver sem câmera”.";
