@@ -223,8 +223,8 @@ function atualizarRotulos() {
     const faixa = Math.max(4, (maxY - minY) * 0.03);
     let somaY = 0, n = 0;
     for (let k = 0; k < proj.length; k += 2) if (proj[k] >= maxX - faixa) { somaY += proj[k + 1]; n++; }
-    const fina = (maxX - minX) < 60; // peça estreita na tela (ex.: memória RAM): bolinha no meio da altura
-    const x = maxX - 3, y = fina || !n ? (minY + maxY) / 2 : somaY / n;
+    const fina = (maxX - minX) < 90; // peça pequena na tela (CPU, RAM, SSD): bolinha fora da peça, no meio da altura
+    const x = fina ? maxX + 18 : maxX - 3, y = fina || !n ? (minY + maxY) / 2 : somaY / n;
     itens.push({ p, x, y, lx: x + 40, ly: y });
   }
   if (!itens.length) return;
