@@ -77,7 +77,7 @@
       "id": "Cooler",
       "nome": "Cooler",
       "descricao": "Dissipa o calor do processador por meio de tubos de cobre, aletas de alumínio e ventoinha.",
-      "subida": 0.54,
+      "subida": 0.56,
       "ordemMontagem": 6,
       "instrucao": "Aplique uma pequena porção de pasta térmica, fixe o cooler sobre o processador e conecte o cabo da ventoinha em CPU_FAN.",
       "alerta": {
@@ -90,7 +90,7 @@
       "id": "RAM",
       "nome": "Memória RAM",
       "descricao": "Guarda temporariamente os dados e programas em uso, com acesso muito rápido.",
-      "subida": 0.32,
+      "subida": 0.29,
       "ordemMontagem": 7,
       "instrucao": "Abra as travas do slot, alinhe a ranhura do módulo e pressione até ouvir o clique.",
       "alerta": {
@@ -103,7 +103,7 @@
       "id": "GPU",
       "nome": "Placa de vídeo (GPU)",
       "descricao": "Processa imagens, vídeos e gráficos 3D, aliviando o trabalho do processador.",
-      "subida": 0.44,
+      "subida": 0.47,
       "ordemMontagem": 8,
       "instrucao": "Insira a placa de vídeo no slot PCIe x16, fixe o suporte no chassi e conecte o cabo de energia da fonte.",
       "alerta": {
