@@ -202,12 +202,17 @@ function atualizarRotulos() {
     p.linha.style.display = mostrar ? "" : "none"; p.ponto.style.display = mostrar ? "" : "none";
     if (!mostrar) continue;
     p.rotulo.classList.toggle("sel", selecionada === p.d.id);
-    V.set(p.centro.x, p.centro.y + p.off, p.centro.z);
-    pivo.localToWorld(V); V.project(camera);
-    const x = (V.x * 0.5 + 0.5) * L, y = (-V.y * 0.5 + 0.5) * A;
-    V.set(p.caixa.max.x + 0.12, p.centro.y + p.off, p.centro.z);
-    pivo.localToWorld(V); V.project(camera);
-    itens.push({ p, x, y, lx: (V.x * 0.5 + 0.5) * L, ly: (-V.y * 0.5 + 0.5) * A });
+    // retângulo da peça na tela (8 cantos da caixa projetados); a bolinha fica na borda direita
+    let minX = 1e9, maxX = -1e9, minY = 1e9, maxY = -1e9;
+    for (let k = 0; k < 8; k++) {
+      V.set(k & 1 ? p.caixa.max.x : p.caixa.min.x, (k & 2 ? p.caixa.max.y : p.caixa.min.y) + p.off, k & 4 ? p.caixa.max.z : p.caixa.min.z);
+      pivo.localToWorld(V); V.project(camera);
+      const sx = (V.x * 0.5 + 0.5) * L, sy = (-V.y * 0.5 + 0.5) * A;
+      if (sx < minX) minX = sx; if (sx > maxX) maxX = sx;
+      if (sy < minY) minY = sy; if (sy > maxY) maxY = sy;
+    }
+    const x = maxX, y = (minY + maxY) / 2;
+    itens.push({ p, x, y, lx: x + 40, ly: y });
   }
   if (!itens.length) return;
   // alinha os rótulos numa coluna e separa os que ficariam sobrepostos
