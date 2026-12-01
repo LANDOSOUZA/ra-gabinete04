@@ -157,7 +157,7 @@ function atualizar(dt) {
     p.no.position.y = p.base.y + p.off;
 
     const sel = modo === "explodido" && selecionada === p.d.id;
-    const pulso = modo === "guiado" && i === passo ? 0.25 + 0.2 * Math.sin(performance.now() / 180) : 0;
+    const pulso = modo === "guiado" && i === passo ? 0.22 + 0.12 * Math.sin(performance.now() / 400) : 0;
     p.no.traverse((o) => {
       if (!o.isMesh) return;
       if (!o.material.emissive) return;
@@ -170,15 +170,15 @@ function atualizar(dt) {
     const p = pecas[passo], a = p.d.alerta;
     const t = performance.now() / 1000;
     setas.visible = true;
-    setas.position.set(p.centro.x, p.caixa.max.y + p.off + 0.11 + 0.025 * Math.sin(t * 5), p.centro.z);
+    setas.position.set(p.centro.x, p.caixa.max.y + p.off + 0.11 + 0.012 * Math.sin(t * 2.5), p.centro.z);
     const alvoY = p.caixa.min.y;
     anel.visible = !!a;
     if (a) {
       anel.material.color.set(a.nivel === "perigo" ? 0xe5322d : 0xff9f0a);
       anel.position.set(p.centro.x, p.base.y + alvoY - 0.005, p.centro.z);
-      const s = 1 + 0.12 * Math.sin(t * 6);
+      const s = 1 + 0.04 * Math.sin(t * 3);
       anel.scale.set(s, s, s);
-      anel.material.opacity = 0.7 + 0.3 * Math.sin(t * 6);
+      anel.material.opacity = 0.75 + 0.25 * Math.sin(t * 3);
     }
   }
 
