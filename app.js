@@ -20,6 +20,7 @@ const ray = new THREE.Raycaster();
 
 /* ---------- dados e modelo ---------- */
 async function carregarTudo() {
+  if (pecas.length) return; // já carregado: evita duplicar peças e rótulos
   dados = await (await fetch(DADOS)).json();
   $("titulo").textContent = dados.titulo;
   $("subtitulo").textContent = dados.subtitulo || "";
@@ -235,7 +236,10 @@ function suavizar() {
 }
 
 /* ---------- inicialização ---------- */
+let iniciando = false;
 async function iniciarAR() {
+  if (iniciando) return;
+  iniciando = true;
   $("msg").textContent = "Abrindo a câmera…";
   try {
     await carregarTudo();
@@ -254,13 +258,14 @@ async function iniciarAR() {
     mostrarInterface(); $("perdido").classList.remove("oculto");
     renderer.setAnimationLoop(() => { suavizar(); atualizar(Math.min(relogio.getDelta(), 0.1)); renderer.render(scene, camera); });
   } catch (e) {
-    console.error(e);
+    console.error(e); iniciando = false;
     $("msg").textContent = "Não foi possível abrir a câmera (" + (e.message || e) + "). Use HTTPS e permita o acesso, ou toque em “Ver sem câmera”.";
   }
 }
 
 async function iniciarDemo() {
-  demo = true;
+  if (iniciando) return;
+  iniciando = true; demo = true;
   try { if (!modelo) await carregarTudo(); } catch (e) { $("msg").textContent = "Erro ao carregar: " + e.message; return; }
   const r = new THREE.WebGLRenderer({ antialias: true });
   r.setPixelRatio(Math.min(devicePixelRatio, 2)); r.setSize(innerWidth, innerHeight);
