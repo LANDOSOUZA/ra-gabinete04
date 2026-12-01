@@ -21,7 +21,7 @@ const ray = new THREE.Raycaster();
 /* ---------- dados e modelo ---------- */
 async function carregarTudo() {
   if (pecas.length) return; // já carregado: evita duplicar peças e rótulos
-  dados = await (await fetch(DADOS)).json();
+  dados = await (await fetch(DADOS + "?t=" + Date.now(), { cache: "no-store" })).json();
   $("titulo").textContent = dados.titulo;
   $("subtitulo").textContent = dados.subtitulo || "";
   const gltf = await new GLTFLoader().loadAsync(MODELO);
