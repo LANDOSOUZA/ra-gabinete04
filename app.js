@@ -49,20 +49,20 @@ async function carregarTudo() {
 
 function criarRotulo(p) {
   const cor = p.d.cor || "#ffffff";
+  const num = p.d.ordemMontagem;
   const el = document.createElement("div");
   el.className = "rotulo oculto";
   el.style.setProperty("--c", cor);
-  el.textContent = p.d.nome;
+  el.textContent = num + ". " + p.d.nome; // número + nome: identifica a peça sem depender de cor
   el.addEventListener("click", () => selecionar(p.d.id));
   $("rotulos").appendChild(el);
   const ns = "http://www.w3.org/2000/svg";
-  const ln = document.createElementNS(ns, "line");
-  ln.setAttribute("stroke", cor); ln.setAttribute("stroke-width", "2.5");
-  $("linhas").appendChild(ln);
-  const pt = document.createElementNS(ns, "circle");
-  pt.setAttribute("r", "7"); pt.setAttribute("fill", cor); pt.setAttribute("stroke", "#fff"); pt.setAttribute("stroke-width", "2.5");
-  $("linhas").appendChild(pt);
-  p.linha = ln; p.ponto = pt;
+  const mk = (tag, attrs) => { const e = document.createElementNS(ns, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); $("linhas").appendChild(e); return e; };
+  p.halo = mk("line", { stroke: "#000", "stroke-width": "7", "stroke-linecap": "round" });   // contorno escuro
+  p.linha = mk("line", { stroke: "#fff", "stroke-width": "3.5", "stroke-linecap": "round" }); // linha branca grossa
+  p.ponto = mk("circle", { r: "13", fill: cor, stroke: "#000", "stroke-width": "3" });
+  p.numero = mk("text", { "text-anchor": "middle", "dominant-baseline": "central", fill: "#000", "font-size": "15", "font-weight": "800", "font-family": "system-ui, sans-serif" });
+  p.numero.textContent = num;
   return el;
 }
 
@@ -205,7 +205,7 @@ function atualizarRotulos() {
   const itens = [];
   for (const p of pecas) {
     p.rotulo.classList.toggle("oculto", !mostrar);
-    p.linha.style.display = mostrar ? "" : "none"; p.ponto.style.display = mostrar ? "" : "none";
+    for (const e of [p.halo, p.linha, p.ponto, p.numero]) e.style.display = mostrar ? "" : "none";
     if (!mostrar) continue;
     p.rotulo.classList.toggle("sel", selecionada === p.d.id);
     // borda direita REAL da peça na tela (vértices do modelo), para a bolinha ficar sobre a peça
@@ -238,6 +238,8 @@ function atualizarRotulos() {
   for (const o of itens) {
     o.p.rotulo.style.left = coluna + "px"; o.p.rotulo.style.top = o.ly + "px";
     o.p.ponto.setAttribute("cx", o.x); o.p.ponto.setAttribute("cy", o.y);
+    o.p.numero.setAttribute("x", o.x); o.p.numero.setAttribute("y", o.y + 1);
+    for (const e of [o.p.halo, o.p.linha]) { e.setAttribute("x1", o.x); e.setAttribute("y1", o.y); e.setAttribute("x2", coluna); e.setAttribute("y2", o.ly); }
     o.p.linha.setAttribute("x1", o.x); o.p.linha.setAttribute("y1", o.y);
     o.p.linha.setAttribute("x2", coluna); o.p.linha.setAttribute("y2", o.ly);
   }
