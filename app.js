@@ -189,6 +189,7 @@ function atualizar(dt) {
 function atualizarRotulos() {
   const mostrar = modo === "explodido" && (rastreando || demo);
   const L = innerWidth, A = innerHeight;
+  const itens = [];
   for (const p of pecas) {
     p.rotulo.classList.toggle("oculto", !mostrar);
     p.linha.style.display = mostrar ? "" : "none";
@@ -199,10 +200,20 @@ function atualizarRotulos() {
     const x = (V.x * 0.5 + 0.5) * L, y = (-V.y * 0.5 + 0.5) * A;
     V.set(p.caixa.max.x + 0.12, p.centro.y + p.off, p.centro.z);
     pivo.localToWorld(V); V.project(camera);
-    const lx = (V.x * 0.5 + 0.5) * L, ly = (-V.y * 0.5 + 0.5) * A;
-    p.rotulo.style.left = lx + "px"; p.rotulo.style.top = ly + "px";
-    p.linha.setAttribute("x1", x); p.linha.setAttribute("y1", y);
-    p.linha.setAttribute("x2", lx); p.linha.setAttribute("y2", ly);
+    itens.push({ p, x, y, lx: (V.x * 0.5 + 0.5) * L, ly: (-V.y * 0.5 + 0.5) * A });
+  }
+  if (!itens.length) return;
+  // alinha os rótulos numa coluna e separa os que ficariam sobrepostos
+  const coluna = Math.min(L - 150, Math.max(...itens.map((o) => o.lx)));
+  const folga = 32;
+  itens.sort((a, b) => a.ly - b.ly);
+  for (let k = 1; k < itens.length; k++) if (itens[k].ly < itens[k - 1].ly + folga) itens[k].ly = itens[k - 1].ly + folga;
+  const excesso = itens[itens.length - 1].ly - (A - 120);
+  if (excesso > 0) for (const o of itens) o.ly -= excesso;
+  for (const o of itens) {
+    o.p.rotulo.style.left = coluna + "px"; o.p.rotulo.style.top = o.ly + "px";
+    o.p.linha.setAttribute("x1", o.x); o.p.linha.setAttribute("y1", o.y);
+    o.p.linha.setAttribute("x2", coluna); o.p.linha.setAttribute("y2", o.ly);
   }
 }
 
