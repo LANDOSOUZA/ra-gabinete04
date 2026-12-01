@@ -33,7 +33,13 @@ async function carregarTudo() {
     if (!no) { console.warn("Peça não encontrada no modelo:", d.id); continue; }
     no.traverse((o) => { if (o.isMesh) o.material = o.material.clone(); });
     const caixa = new THREE.Box3().setFromObject(no);
-    const p = { d, no, base: no.position.clone(), caixa, centro: caixa.getCenter(new THREE.Vector3()), off: 0, alvoOff: 0 };
+    const pontos = [];
+    no.traverse((o) => {
+      if (!o.isMesh || !o.geometry.attributes.position) return;
+      const pos = o.geometry.attributes.position, passo = Math.max(1, Math.floor(pos.count / 700));
+      for (let i = 0; i < pos.count; i += passo) pontos.push(new THREE.Vector3().fromBufferAttribute(pos, i).applyMatrix4(o.matrixWorld));
+    });
+    const p = { d, no, base: no.position.clone(), caixa, pontos, centro: caixa.getCenter(new THREE.Vector3()), off: 0, alvoOff: 0 };
     p.rotulo = criarRotulo(p);
     pecas.push(p); porId[d.id] = p;
   }
@@ -202,16 +208,22 @@ function atualizarRotulos() {
     p.linha.style.display = mostrar ? "" : "none"; p.ponto.style.display = mostrar ? "" : "none";
     if (!mostrar) continue;
     p.rotulo.classList.toggle("sel", selecionada === p.d.id);
-    // retângulo da peça na tela (8 cantos da caixa projetados); a bolinha fica na borda direita
-    let minX = 1e9, maxX = -1e9, minY = 1e9, maxY = -1e9;
-    for (let k = 0; k < 8; k++) {
-      V.set(k & 1 ? p.caixa.max.x : p.caixa.min.x, (k & 2 ? p.caixa.max.y : p.caixa.min.y) + p.off, k & 4 ? p.caixa.max.z : p.caixa.min.z);
+    // borda direita REAL da peça na tela (vértices do modelo), para a bolinha ficar sobre a peça
+    let minY = 1e9, maxY = -1e9, maxX = -1e9;
+    const proj = [];
+    for (const q of p.pontos) {
+      V.set(q.x, q.y + p.off, q.z);
       pivo.localToWorld(V); V.project(camera);
       const sx = (V.x * 0.5 + 0.5) * L, sy = (-V.y * 0.5 + 0.5) * A;
-      if (sx < minX) minX = sx; if (sx > maxX) maxX = sx;
+      proj.push(sx, sy);
+      if (sx > maxX) maxX = sx;
       if (sy < minY) minY = sy; if (sy > maxY) maxY = sy;
     }
-    const x = maxX, y = (minY + maxY) / 2;
+    // média dos pontos mais à direita (mantém a bolinha na borda, sem ficar no ar)
+    const faixa = Math.max(4, (maxY - minY) * 0.03);
+    let somaY = 0, n = 0;
+    for (let k = 0; k < proj.length; k += 2) if (proj[k] >= maxX - faixa) { somaY += proj[k + 1]; n++; }
+    const x = maxX - 3, y = n ? somaY / n : (minY + maxY) / 2;
     itens.push({ p, x, y, lx: x + 40, ly: y });
   }
   if (!itens.length) return;
